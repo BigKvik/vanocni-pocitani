@@ -1009,13 +1009,15 @@
     }
 
     function stopTimer() {
-      if (!timerRunning) return;
-      timerRunning = false;
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerElapsedMs = performance.now() - timerStart;
-      renderTimer();
-    }
+  if (!timerRunning) return;
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  if (timerStart !== null) {
+    timerElapsedMs = performance.now() - timerStart;
+  }
+  renderTimer();
+}
 
     function resetTimer() {
       stopTimer();
