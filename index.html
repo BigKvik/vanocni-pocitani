@@ -136,6 +136,7 @@
         .fairy-light {
             transition: all 0.5s ease;
         }
+        
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between relative">
@@ -151,7 +152,8 @@
         <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 bg-slate-900/70 backdrop-blur-md border border-slate-700/60 rounded-3xl px-5 py-3 shadow-2xl">
             
             <!-- Název aplikace -->
-            <div class="flex items-center gap-3">
+            <div id="timerBox" class="px-3 py-1 rounded-lg bg-slate-800/80 text-amber-200 font-mono text-sm">Čas: <strong id="timerValue">00:00.0</strong></div>
+                <div class="flex items-center gap-3">
                 <div class="text-3xl sm:text-4xl">🎄</div>
                 <div>
                     <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-amber-300 tracking-tight leading-none">
@@ -949,6 +951,52 @@
             updateProgressUI();
             setNewProblem();
         };
+        
+<!-- ... zbytek kódu hry ... -->
+    let timerStart = null;
+    let timerInterval = null;
+    let timerElapsedMs = 0;
+    let timerRunning = false;
+
+    function formatTime(ms) {
+      const totalTenths = Math.floor(ms / 100);
+      const tenths = totalTenths % 10;
+      const totalSec = Math.floor(totalTenths / 10);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
+    }
+
+    function renderTimer() {
+      const el = document.getElementById("timerValue");
+      if (el) el.textContent = formatTime(timerElapsedMs);
+    }
+
+    function startTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      timerStart = performance.now() - timerElapsedMs;
+      timerInterval = setInterval(() => {
+        timerElapsedMs = performance.now() - timerStart;
+        renderTimer();
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (!timerRunning) return;
+      timerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerElapsedMs = performance.now() - timerStart;
+      renderTimer();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerElapsedMs = 0;
+      renderTimer();
+    }
+        
     </script>
 </body>
 </html>
