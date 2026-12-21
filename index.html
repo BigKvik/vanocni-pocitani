@@ -691,7 +691,6 @@
             topicBadgeEl.textContent = currentProblem.label;
             userInput = '';
             updateAnswerDisplay();
-            startTimer();
         }
 
         function lightUpOrnament(index) {
@@ -731,6 +730,7 @@
                 lightUpOrnament(litCount);
                 litCount++;
                 updateProgressUI();
+                startTimer();
 
                 const msg = praiseMessages[randInt(0, praiseMessages.length - 1)];
                 feedbackEl.textContent = msg;
