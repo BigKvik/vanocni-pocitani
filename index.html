@@ -740,36 +740,36 @@
                 feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-400';
 
                 if (litCount >= TOTAL_ORNAMENTS) {
-      // Všechny ozdoby svítí -> rozsvítíme hvězdu a spustíme oslavu
-      starShapeEl.classList.remove('star-off');
-      starShapeEl.classList.add('star-on');
-      playWinSound();
-      startConfetti();
-      stopTimer();
+                    // Všechny ozdoby svítí -> rozsvítíme hvězdu a spustíme oslavu
+                    starShapeEl.classList.remove('star-off');
+                    starShapeEl.classList.add('star-on');
+                    playWinSound();
+                    startConfetti();
+                    stopTimer();
 
-      const finalEl = document.getElementById('finalTimeValue');
-      const currentEl = document.getElementById('timerValue');
-      if (finalEl) {
-        finalEl.textContent = currentEl ? currentEl.textContent : formatTime(timerElapsedMs);
-      }
+                    const finalEl = document.getElementById('finalTimeValue');
+                    const currentEl = document.getElementById('timerValue');
+                    if (finalEl) {
+                        finalEl.textContent = currentEl ? currentEl.textContent : formatTime(timerElapsedMs);
+                    }
 
-      const errorsEl = document.getElementById('finalErrorsValue');
-      if (errorsEl) errorsEl.textContent = String(errorCount);
+                    const errorsEl = document.getElementById('finalErrorsValue');
+                    if (errorsEl) errorsEl.textContent = String(errorCount);
 
-      setTimeout(() => {
-        winModalEl.classList.remove('hidden');
-        winModalEl.classList.add('flex');
-        isProcessingCorrect = false;
-      }, 900);
-    } else {
-      playChimeSound();
-      setTimeout(() => {
-        setNewProblem();
-        feedbackEl.textContent = 'Další příklad – zvládneš to!';
-        feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-sky-200';
-        isProcessingCorrect = false;
-      }, 950);
-    }
+                    setTimeout(() => {
+                        winModalEl.classList.remove('hidden');
+                        winModalEl.classList.add('flex');
+                        isProcessingCorrect = false;
+                    }, 900);
+                } else {
+                    playChimeSound();
+                    setTimeout(() => {
+                        setNewProblem();
+                        feedbackEl.textContent = 'Další příklad – zvládneš to!';
+                        feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-sky-200';
+                        isProcessingCorrect = false;
+                    }, 950);
+                }
             } else {
                 // Chybná odpověď
                 errorCount++;
@@ -784,7 +784,7 @@
                 userInput = '';
                 updateAnswerDisplay();
             }
-        
+        } // <--- TOHLE CHYBĚLO
 
         function resetGame() {
             stopConfetti();
@@ -797,12 +797,12 @@
             setNewProblem();
             feedbackEl.textContent = 'Vypočítej příklad a rozsviť ozdobu!';
             feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-300';
-        resetTimer();
-            const finalEl = document.getElementById("finalTimeValue");
-            if (finalEl) finalEl.textContent = "00:00.0";
+            resetTimer();
+            const finalEl = document.getElementById('finalTimeValue');
+            if (finalEl) finalEl.textContent = '00:00.0';
             errorCount = 0;
-  const errorsEl = document.getElementById("finalErrorsValue");
-  if (errorsEl) errorsEl.textContent = "0";
+            const errorsEl = document.getElementById('finalErrorsValue');
+            if (errorsEl) errorsEl.textContent = '0';
         }
 
         /* =========================================================
