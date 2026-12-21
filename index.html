@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vánoční počítání pro 3. třídu</title>
+    <!-- Načtení Tailwind CSS pro rychlé a responzivní stylování -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Načtení čitelného písma Nunito a Inter z Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Základní nastavení pro interaktivní tabuli */
+        body {
+            font-family: 'Nunito', 'Inter', sans-serif;
+            background: radial-gradient(circle at top center, #1e3a5f 0%, #0f172a 55%, #060b14 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none; /* Zabrání nechtěnému označování textu na dotykové tabuli */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animace padajícího sněhu na pozadí */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1em;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation-name: snowfall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) translateX(0px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.85;
+            }
+            90% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(105vh) translateX(35px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Styly pro vánoční ozdoby (baňky) */
+        .ornament-circle {
+            transition: fill 0.6s ease, filter 0.6s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .ornament-off {
+            fill: #475569;
+            stroke: #334155;
+            filter: none;
+        }
+
+        .ornament-on {
+            stroke: rgba(255, 255, 255, 0.7);
+            animation: popLight 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, gentleGlow 2.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes popLight {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.38); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes gentleGlow {
+            0% { opacity: 0.92; }
+            100% { opacity: 1; }
+        }
+
+        /* Světelný efekt pro vánoční hvězdu na špičce */
+        .star-off {
+            fill: #64748b;
+            stroke: #475569;
+            transition: all 0.8s ease;
+        }
+
+        .star-on {
+            fill: #fde047;
+            stroke: #fef08a;
+            filter: drop-shadow(0 0 18px #facc15) drop-shadow(0 0 36px #eab308);
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: starCelebrate 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes starCelebrate {
+            0% { transform: scale(1) rotate(-4deg); }
+            100% { transform: scale(1.18) rotate(4deg); }
+        }
+
+        /* Jemná animace zatřesení při chybné odpovědi */
+        .shake {
+            animation: shakeAnim 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shakeAnim {
+            10%, 90% { transform: translate3d(-4px, 0, 0); }
+            20%, 80% { transform: translate3d(6px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        /* Animace tlačítka dotykové klávesnice */
+        .keypad-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .keypad-btn:active {
+            transform: scale(0.93);
+        }
+
+        /* Canvas pro konfety při výhře */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Světýlka řetězu */
+        .fairy-light {
+            transition: all 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- Kontejner pro padající sníh -->
+    <div id="snowContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Canvas pro oslavné konfety a třpytky -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Horní lišta: Název, výběr tématu a zvuk -->
+    <header class="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 bg-slate-900/70 backdrop-blur-md border border-slate-700/60 rounded-3xl px-5 py-3 shadow-2xl">
+            
+            <!-- Název aplikace -->
+            <div class="flex items-center gap-3">
+                <div class="text-3xl sm:text-4xl">🎄</div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-amber-300 tracking-tight leading-none">
+                        Vánoční počítání
+                    </h1>
+                    <p class="text-xs sm:text-sm text-sky-200 font-semibold mt-0.5">
+                        Matematika pro 3. třídu ZŠ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Přepínač matematických témat -->
+            <div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Výběr tématu">
+                <button data-topic="mix" class="topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-amber-500 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/30">
+                    ✨ Mix všeho
+                </button>
+                <button data-topic="mult" class="topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-slate-800/90 text-slate-200 border-slate-600 hover:bg-slate-700">
+                    ✖️ Malá násobilka
+                </button>
+                <button data-topic="div" class="topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-slate-800/90 text-slate-200 border-slate-600 hover:bg-slate-700">
+                    ➗ Dělení
+                </button>
+                <button data-topic="addsub" class="topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-slate-800/90 text-slate-200 border-slate-600 hover:bg-slate-700">
+                    ➕➖ Do 1000
+                </button>
+            </div>
+
+            <!-- Ovládání zvuku a restart -->
+            <div class="flex items-center gap-2">
+                <button id="soundToggleBtn" title="Zapnout nebo vypnout zvuk" class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-sm sm:text-base transition-all shadow">
+                    <span id="soundIcon" class="text-xl">🔊</span>
+                    <span id="soundLabel" class="hidden sm:inline">Zvuk zapnut</span>
+                </button>
+                <button id="headerRestartBtn" title="Začít znovu" class="px-4 py-2 rounded-2xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 text-white font-bold text-sm sm:text-base transition-all shadow">
+                    🔄 Nová hra
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hlavní pracovní plocha: Stromeček vlevo + Příklad a klávesnice vpravo -->
+    <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10">
+
+        <!-- LEVÁ ČÁST: Ilustrovaný vánoční stromeček s 12 ozdobami -->
+        <section class="w-full lg:w-1/2 flex flex-col items-center justify-center">
+            <!-- Ukazatel postupu -->
+            <div class="mb-3 px-6 py-2 rounded-full bg-slate-900/80 border-2 border-amber-400/50 shadow-lg flex items-center gap-3">
+                <span class="text-lg sm:text-xl font-extrabold text-amber-200" id="progressText">
+                    Rozsvíceno: 0 / 12 ozdob
+                </span>
+            </div>
+
+            <!-- SVG Vánoční stromeček -->
+            <div class="w-full max-w-[440px] sm:max-w-[490px] lg:max-w-[520px] aspect-[4/4.6] relative flex items-center justify-center">
+                <svg id="christmasTree" viewBox="0 0 400 460" class="w-full h-full drop-shadow-[0_18px_35px_rgba(0,0,0,0.6)]">
+                    <defs>
+                        <!-- Gradienty pro větve stromu -->
+                        <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#15803d"/>
+                            <stop offset="100%" stop-color="#064e3b"/>
+                        </linearGradient>
+                        <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#16a34a"/>
+                            <stop offset="100%" stop-color="#065f46"/>
+                        </linearGradient>
+                        <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#451a03"/>
+                            <stop offset="50%" stop-color="#78350f"/>
+                            <stop offset="100%" stop-color="#451a03"/>
+                        </linearGradient>
+                        <!-- Radiální světelné záře pro ozdoby -->
+                        <radialGradient id="snowGround" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95"/>
+                            <stop offset="70%" stop-color="#cbd5e1" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+                        </radialGradient>
+                        <!-- Filtry pro záři baněk -->
+                        <filter id="glowRed" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowGold" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowBlue" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowPink" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glowCyan" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="7" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Zasněžená zem pod stromem -->
+                    <ellipse cx="200" cy="432" rx="165" ry="24" fill="url(#snowGround)" />
+
+                    <!-- Dárečky pod stromečkem -->
+                    <g transform="translate(88, 385)">
+                        <rect x="0" y="10" width="46" height="36" rx="4" fill="#dc2626"/>
+                        <rect x="19" y="10" width="8" height="36" fill="#fde047"/>
+                        <rect x="-3" y="6" width="52" height="10" rx="2" fill="#ef4444"/>
+                        <path d="M23,6 C15,-4 8,2 23,6 C38,2 31,-4 23,6 Z" fill="#fde047"/>
+                    </g>
+                    <g transform="translate(264, 392)">
+                        <rect x="0" y="8" width="44" height="30" rx="4" fill="#2563eb"/>
+                        <rect x="18" y="8" width="8" height="30" fill="#f472b6"/>
+                        <rect x="-2" y="4" width="48" height="9" rx="2" fill="#3b82f6"/>
+                        <path d="M22,4 C14,-5 8,0 22,4 C36,0 30,-5 22,4 Z" fill="#f472b6"/>
+                    </g>
+                    <g transform="translate(230, 405)">
+                        <rect x="0" y="6" width="32" height="24" rx="3" fill="#eab308"/>
+                        <rect x="13" y="6" width="6" height="24" fill="#ef4444"/>
+                        <rect x="-2" y="3" width="36" height="7" rx="2" fill="#facc15"/>
+                    </g>
+
+                    <!-- Kmen stromu -->
+                    <rect x="176" y="365" width="48" height="62" rx="6" fill="url(#trunkGrad)" />
+
+                    <!-- Vrstvy větví vánočního stromečku -->
+                    <!-- Spodní patro -->
+                    <path d="M200,205 L52,380 Q125,392 200,382 Q275,392 348,380 Z" fill="url(#treeGrad1)" stroke="#052e16" stroke-width="2"/>
+                    <!-- 3. patro -->
+                    <path d="M200,145 L72,305 Q136,318 200,308 Q264,318 328,305 Z" fill="url(#treeGrad2)" stroke="#064e3b" stroke-width="2"/>
+                    <!-- 2. patro -->
+                    <path d="M200,98 L98,235 Q148,246 200,238 Q252,246 302,235 Z" fill="url(#treeGrad1)" stroke="#064e3b" stroke-width="2"/>
+                    <!-- Horní patro -->
+                    <path d="M200,56 L128,166 Q164,175 200,168 Q236,175 272,166 Z" fill="url(#treeGrad2)" stroke="#065f46" stroke-width="2"/>
+
+                    <!-- Jemné girlandy / řetězy -->
+                    <path d="M148,142 Q200,165 252,142" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+                    <path d="M122,212 Q200,245 278,212" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+                    <path d="M96,286 Q200,326 304,286" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+                    <path d="M74,356 Q200,392 326,356" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+
+                    <!-- Hvězda na špičce stromu -->
+                    <g id="treeStar" transform="translate(200, 44)">
+                        <polygon id="starShape" class="star-off"
+                            points="0,-28 8,-9 28,-9 12,4 18,24 0,12 -18,24 -12,4 -28,-9 -8,-9"
+                            stroke-width="2.5" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- 12 VÁNOČNÍCH OZDOB (BANĚK) - postupně se rozsvěcí -->
+                    <g id="ornamentsLayer">
+                        <!-- Baňka 1 -->
+                        <g class="ornament" data-index="0" transform="translate(178, 128)">
+                            <rect x="-3" y="-15" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="12" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4" cy="-4" r="2.8" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 2 -->
+                        <g class="ornament" data-index="1" transform="translate(226, 134)">
+                            <rect x="-3" y="-15" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="12" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4" cy="-4" r="2.8" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 3 -->
+                        <g class="ornament" data-index="2" transform="translate(148, 198)">
+                            <rect x="-3" y="-16" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="13" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4" cy="-4" r="3" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 4 -->
+                        <g class="ornament" data-index="3" transform="translate(202, 190)">
+                            <rect x="-3" y="-16" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="13" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4" cy="-4" r="3" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 5 -->
+                        <g class="ornament" data-index="4" transform="translate(254, 202)">
+                            <rect x="-3" y="-16" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="13" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4" cy="-4" r="3" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 6 -->
+                        <g class="ornament" data-index="5" transform="translate(122, 268)">
+                            <rect x="-3" y="-17" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="14" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4.5" cy="-4.5" r="3.2" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 7 -->
+                        <g class="ornament" data-index="6" transform="translate(178, 258)">
+                            <rect x="-3" y="-17" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="14" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4.5" cy="-4.5" r="3.2" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 8 -->
+                        <g class="ornament" data-index="7" transform="translate(232, 272)">
+                            <rect x="-3" y="-17" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="14" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4.5" cy="-4.5" r="3.2" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 9 -->
+                        <g class="ornament" data-index="8" transform="translate(284, 268)">
+                            <rect x="-3" y="-17" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="14" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-4.5" cy="-4.5" r="3.2" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 10 -->
+                        <g class="ornament" data-index="9" transform="translate(116, 344)">
+                            <rect x="-3" y="-18" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="15" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-5" cy="-5" r="3.5" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 11 -->
+                        <g class="ornament" data-index="10" transform="translate(200, 336)">
+                            <rect x="-3" y="-18" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="15" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-5" cy="-5" r="3.5" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                        <!-- Baňka 12 -->
+                        <g class="ornament" data-index="11" transform="translate(284, 344)">
+                            <rect x="-3" y="-18" width="6" height="5" rx="1" fill="#94a3b8"/>
+                            <circle cx="0" cy="0" r="15" class="ornament-circle ornament-off" stroke-width="2"/>
+                            <circle cx="-5" cy="-5" r="3.5" fill="rgba(255,255,255,0.45)"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- PRAVÁ ČÁST: Příklad, zpráva a dotyková numerická klávesnice -->
+        <section class="w-full lg:w-1/2 max-w-xl flex flex-col items-center gap-4">
+            
+            <!-- Karta s příkladem -->
+            <div id="problemCard" class="w-full bg-slate-900/80 backdrop-blur-md border-2 border-slate-700/80 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col items-center text-center">
+                
+                <!-- Štítek s tématem -->
+                <span id="topicBadge" class="px-4 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-3">
+                    Mix všeho
+                </span>
+
+                <!-- Samotný příklad -->
+                <div class="w-full flex items-center justify-center gap-3 sm:gap-5 my-2">
+                    <div id="problemText" class="text-4xl sm:text-6xl font-black text-white tracking-wide">
+                        6 × 7 =
+                    </div>
+                    <!-- Pole pro odpověď -->
+                    <div id="answerDisplay" class="min-w-[100px] sm:min-w-[140px] h-[64px] sm:h-[82px] px-4 rounded-2xl bg-slate-800 border-4 border-amber-400/80 flex items-center justify-center text-4xl sm:text-6xl font-black text-amber-300 shadow-inner">
+                        ?
+                    </div>
+                </div>
+
+                <!-- Zpětná vazba (pochvala / výzva) -->
+                <div id="feedbackMessage" class="h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-300">
+                    Vypočítej příklad a rozsviť ozdobu!
+                </div>
+            </div>
+
+            <!-- Velká dotyková numerická klávesnice pro interaktivní tabuli -->
+            <div class="w-full bg-slate-900/75 backdrop-blur-md border-2 border-slate-700/70 rounded-3xl p-4 sm:p-5 shadow-2xl">
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    <button data-key="7" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">7</button>
+                    <button data-key="8" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">8</button>
+                    <button data-key="9" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">9</button>
+
+                    <button data-key="4" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">4</button>
+                    <button data-key="5" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">5</button>
+                    <button data-key="6" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">6</button>
+
+                    <button data-key="1" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">1</button>
+                    <button data-key="2" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">2</button>
+                    <button data-key="3" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">3</button>
+
+                    <button data-key="clear" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-rose-700 hover:bg-rose-600 border-b-4 border-rose-950 text-xl sm:text-2xl font-extrabold text-white shadow-lg">C</button>
+                    <button data-key="0" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-slate-800 hover:bg-slate-700 border-b-4 border-slate-950 text-3xl sm:text-4xl font-black text-white shadow-lg">0</button>
+                    <button data-key="backspace" class="keypad-btn h-16 sm:h-20 rounded-2xl bg-amber-600 hover:bg-amber-500 border-b-4 border-amber-900 text-2xl sm:text-3xl font-extrabold text-white shadow-lg">⌫</button>
+                </div>
+
+                <!-- Velké tlačítko Zkontrolovat -->
+                <button id="checkBtn" class="keypad-btn w-full mt-4 h-16 sm:h-20 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 border-b-4 border-emerald-900 text-2xl sm:text-3xl font-black text-white shadow-xl shadow-emerald-900/40 tracking-wide">
+                    ✅ Zkontrolovat
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modální okno pro oslavu při rozsvícení všech 12 ozdob -->
+    <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl p-8 sm:p-10 max-w-lg w-full text-center shadow-[0_0_50px_rgba(250,204,21,0.45)] transform transition-all">
+            <div class="text-6xl sm:text-7xl mb-4 animate-bounce">🌟🎄🌟</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-300 mb-3">
+                Fantastická práce!
+            </h2>
+            <p class="text-lg sm:text-xl text-slate-200 font-semibold mb-6 leading-relaxed">
+                Dokázali jste rozsvítit všech <strong class="text-amber-300">12 vánočních ozdob</strong> i zlatou hvězdu na špičce stromečku!
+            </p>
+            <button id="playAgainBtn" class="keypad-btn w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 border-b-4 border-amber-700 text-slate-950 text-2xl font-black shadow-xl">
+                🔄 Hrát znovu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. STAV HRY A NASTAVENÍ
+           ========================================================= */
+        const TOTAL_ORNAMENTS = 12;
+        let currentTopic = 'mix'; // 'mix', 'mult', 'div', 'addsub'
+        let litCount = 0;
+        let currentProblem = { text: '', answer: 0, label: '' };
+        let userInput = '';
+        let soundEnabled = true;
+        let isProcessingCorrect = false;
+        let confettiAnimationId = null;
+
+        // Paleta barev a SVG filtrů pro jednotlivé baňky
+        const ornamentStyles = [
+            { fill: '#ef4444', filter: 'url(#glowRed)' },   // Červená
+            { fill: '#facc15', filter: 'url(#glowGold)' },  // Zlatá
+            { fill: '#3b82f6', filter: 'url(#glowBlue)' },  // Modrá
+            { fill: '#ec4899', filter: 'url(#glowPink)' },  // Růžová
+            { fill: '#22d3ee', filter: 'url(#glowCyan)' },  // Tyrkysová
+            { fill: '#f97316', filter: 'url(#glowGold)' },  // Oranžová
+            { fill: '#a855f7', filter: 'url(#glowPink)' },  // Fialová
+            { fill: '#ef4444', filter: 'url(#glowRed)' },   // Červená
+            { fill: '#fde047', filter: 'url(#glowGold)' },  // Žlutá
+            { fill: '#38bdf8', filter: 'url(#glowCyan)' },  // Světle modrá
+            { fill: '#fb7185', filter: 'url(#glowRed)' },   // Korálová
+            { fill: '#f59e0b', filter: 'url(#glowGold)' }   // Jantarová
+        ];
+
+        const praiseMessages = [
+            'Výborně! 🌟',
+            'Skvěle! 🎄',
+            'Paráda! ✨',
+            'Super práce! 🎉',
+            'Máš to správně! ⭐',
+            'Šikulka! ❄️'
+        ];
+
+        const topicLabels = {
+            mix: 'Mix všeho',
+            mult: 'Malá násobilka (2–10)',
+            div: 'Dělení beze zbytku',
+            addsub: 'Sčítání a odčítání do 1000'
+        };
+
+        /* =========================================================
+           2. ZVUKOVÉ EFEKTY (Web Audio API - bez externích souborů)
+           ========================================================= */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Jemné vánoční cinknutí při rozsvícení ozdoby
+        function playChimeSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const notes = [880, 1318.51]; // A5 -> E6
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.08 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.65);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.08);
+                osc.stop(now + idx * 0.08 + 0.7);
+            });
+        }
+
+        // Krátký jemný tón při chybě
+        function playErrorSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(175, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+
+        // Slavnostní fanfára při rozsvícení všech 12 ozdob
+        function playWinSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            const times  = [0, 0.14, 0.28, 0.42, 0.62, 0.78];
+
+            melody.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + times[i]);
+                gain.gain.setValueAtTime(0.001, now + times[i]);
+                gain.gain.exponentialRampToValueAtTime(0.2, now + times[i] + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.55);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + times[i]);
+                osc.stop(now + times[i] + 0.6);
+            });
+        }
+
+        /* =========================================================
+           3. GENERÁTOR PŘÍKLADŮ PRO 3. TŘÍDU ZŠ
+           ========================================================= */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateProblem() {
+            let mode = currentTopic;
+            if (mode === 'mix') {
+                const modes = ['mult', 'div', 'addsub'];
+                mode = modes[randInt(0, modes.length - 1)];
+            }
+
+            if (mode === 'mult') {
+                // Malá násobilka 2–10
+                const a = randInt(2, 10);
+                const b = randInt(2, 10);
+                return {
+                    text: `${a} × ${b} =`,
+                    answer: a * b,
+                    label: 'Malá násobilka'
+                };
+            }
+
+            if (mode === 'div') {
+                // Dělení beze zbytku do 100
+                const divisor = randInt(2, 10);
+                const quotient = randInt(2, 10);
+                const dividend = divisor * quotient;
+                return {
+                    text: `${dividend} : ${divisor} =`,
+                    answer: quotient,
+                    label: 'Dělení beze zbytku'
+                };
+            }
+
+            // Sčítání a odčítání do 1000 (mix kulatých desítek/stovek a běžných příkladů)
+            const isAddition = Math.random() < 0.5;
+            const style = randInt(1, 3);
+
+            if (style === 1) {
+                // Kulaté stovky a desítky (např. 340 + 250)
+                const a = randInt(10, 70) * 10;
+                const b = randInt(10, 29) * 10;
+                if (isAddition && a + b <= 1000) {
+                    return { text: `${a} + ${b} =`, answer: a + b, label: 'Sčítání do 1000' };
+                } else {
+                    const big = Math.max(a, b);
+                    const small = Math.min(a, b);
+                    return { text: `${big} − ${small} =`, answer: big - small, label: 'Odčítání do 1000' };
+                }
+            } else if (style === 2) {
+                // Přičítání/odčítání desítek k trojcifernému číslu (např. 425 + 60)
+                const a = randInt(105, 890);
+                const b = randInt(2, 9) * 10;
+                if (isAddition && a + b <= 1000) {
+                    return { text: `${a} + ${b} =`, answer: a + b, label: 'Sčítání do 1000' };
+                } else {
+                    return { text: `${a} − ${b} =`, answer: a - b, label: 'Odčítání do 1000' };
+                }
+            } else {
+                // Běžný příklad s menším číslem nebo přechodem přes desítku (např. 248 + 35)
+                const a = randInt(100, 850);
+                const b = randInt(12, 99);
+                if (isAddition && a + b <= 1000) {
+                    return { text: `${a} + ${b} =`, answer: a + b, label: 'Sčítání do 1000' };
+                } else {
+                    return { text: `${a} − ${b} =`, answer: a - b, label: 'Odčítání do 1000' };
+                }
+            }
+        }
+
+        /* =========================================================
+           4. AKTUALIZACE UI A OVLÁDÁNÍ STROMEČKU
+           ========================================================= */
+        const problemTextEl = document.getElementById('problemText');
+        const answerDisplayEl = document.getElementById('answerDisplay');
+        const feedbackEl = document.getElementById('feedbackMessage');
+        const progressTextEl = document.getElementById('progressText');
+        const topicBadgeEl = document.getElementById('topicBadge');
+        const problemCardEl = document.getElementById('problemCard');
+        const starShapeEl = document.getElementById('starShape');
+        const winModalEl = document.getElementById('winModal');
+
+        function updateProgressUI() {
+            progressTextEl.textContent = `Rozsvíceno: ${litCount} / ${TOTAL_ORNAMENTS} ozdob`;
+        }
+
+        function updateAnswerDisplay() {
+            answerDisplayEl.textContent = userInput === '' ? '?' : userInput;
+            if (userInput === '') {
+                answerDisplayEl.classList.remove('text-white');
+                answerDisplayEl.classList.add('text-amber-300');
+            } else {
+                answerDisplayEl.classList.remove('text-amber-300');
+                answerDisplayEl.classList.add('text-white');
+            }
+        }
+
+        function setNewProblem() {
+            currentProblem = generateProblem();
+            problemTextEl.textContent = currentProblem.text;
+            topicBadgeEl.textContent = currentProblem.label;
+            userInput = '';
+            updateAnswerDisplay();
+        }
+
+        function lightUpOrnament(index) {
+            const ornamentGroup = document.querySelector(`.ornament[data-index="${index}"]`);
+            if (!ornamentGroup) return;
+            const circle = ornamentGroup.querySelector('.ornament-circle');
+            const style = ornamentStyles[index % ornamentStyles.length];
+            circle.classList.remove('ornament-off');
+            circle.classList.add('ornament-on');
+            circle.style.fill = style.fill;
+            circle.style.filter = style.filter;
+        }
+
+        function resetTree() {
+            document.querySelectorAll('.ornament-circle').forEach(circle => {
+                circle.classList.remove('ornament-on');
+                circle.classList.add('ornament-off');
+                circle.style.fill = '';
+                circle.style.filter = '';
+            });
+            starShapeEl.classList.remove('star-on');
+            starShapeEl.classList.add('star-off');
+        }
+
+        function checkAnswer() {
+            if (isProcessingCorrect || litCount >= TOTAL_ORNAMENTS) return;
+            if (userInput === '') {
+                feedbackEl.textContent = 'Nejdřív zadej výsledek! 😊';
+                feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-amber-300';
+                return;
+            }
+
+            const numericValue = parseInt(userInput, 10);
+
+            if (numericValue === currentProblem.answer) {
+                isProcessingCorrect = true;
+                lightUpOrnament(litCount);
+                litCount++;
+                updateProgressUI();
+
+                const msg = praiseMessages[randInt(0, praiseMessages.length - 1)];
+                feedbackEl.textContent = msg;
+                feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-400';
+
+                if (litCount >= TOTAL_ORNAMENTS) {
+                    // Všechny ozdoby svítí -> rozsvítíme hvězdu a spustíme oslavu
+                    starShapeEl.classList.remove('star-off');
+                    starShapeEl.classList.add('star-on');
+                    playWinSound();
+                    startConfetti();
+                    setTimeout(() => {
+                        winModalEl.classList.remove('hidden');
+                        winModalEl.classList.add('flex');
+                        isProcessingCorrect = false;
+                    }, 900);
+                } else {
+                    playChimeSound();
+                    setTimeout(() => {
+                        setNewProblem();
+                        feedbackEl.textContent = 'Další příklad – zvládneš to!';
+                        feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-sky-200';
+                        isProcessingCorrect = false;
+                    }, 950);
+                }
+            } else {
+                // Chybná odpověď
+                playErrorSound();
+                feedbackEl.textContent = 'Zkus to ještě jednou! 💪';
+                feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-rose-400';
+
+                problemCardEl.classList.remove('shake');
+                void problemCardEl.offsetWidth; // reset animace
+                problemCardEl.classList.add('shake');
+
+                userInput = '';
+                updateAnswerDisplay();
+            }
+        }
+
+        function resetGame() {
+            stopConfetti();
+            winModalEl.classList.add('hidden');
+            winModalEl.classList.remove('flex');
+            litCount = 0;
+            isProcessingCorrect = false;
+            resetTree();
+            updateProgressUI();
+            setNewProblem();
+            feedbackEl.textContent = 'Vypočítej příklad a rozsviť ozdobu!';
+            feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-300';
+        }
+
+        /* =========================================================
+           5. UDÁLOSTI KLÁVESNICE (DOTYKOVÁ I FYZICKÁ)
+           ========================================================= */
+        function handleDigit(digit) {
+            if (isProcessingCorrect || litCount >= TOTAL_ORNAMENTS) return;
+            if (userInput.length < 4) {
+                userInput = userInput === '0' ? digit : userInput + digit;
+                updateAnswerDisplay();
+            }
+        }
+
+        function handleBackspace() {
+            if (isProcessingCorrect) return;
+            userInput = userInput.slice(0, -1);
+            updateAnswerDisplay();
+        }
+
+        function handleClear() {
+            if (isProcessingCorrect) return;
+            userInput = '';
+            updateAnswerDisplay();
+        }
+
+        document.querySelectorAll('.keypad-btn[data-key]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-key');
+                if (key === 'clear') handleClear();
+                else if (key === 'backspace') handleBackspace();
+                else handleDigit(key);
+            });
+        });
+
+        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+        document.getElementById('headerRestartBtn').addEventListener('click', resetGame);
+        document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+
+        // Přepínání témat
+        document.querySelectorAll('.topic-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTopic = btn.getAttribute('data-topic');
+                document.querySelectorAll('.topic-btn').forEach(b => {
+                    b.className = 'topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-slate-800/90 text-slate-200 border-slate-600 hover:bg-slate-700';
+                });
+                btn.className = 'topic-btn px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all border-2 bg-amber-500 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/30';
+                if (litCount < TOTAL_ORNAMENTS) {
+                    setNewProblem();
+                } else {
+                    resetGame();
+                }
+            });
+        });
+
+        // Přepínání zvuku
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundIcon.textContent = '🔊';
+                soundLabel.textContent = 'Zvuk zapnut';
+                ensureAudio();
+            } else {
+                soundIcon.textContent = '🔇';
+                soundLabel.textContent = 'Zvuk vypnut';
+            }
+        });
+
+        // Podpora fyzické klávesnice
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                handleDigit(e.key);
+            } else if (e.key === 'Backspace') {
+                handleBackspace();
+            } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+                handleClear();
+            } else if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        /* =========================================================
+           6. PADÁJÍCÍ SNÍH NA POZADÍ
+           ========================================================= */
+        function createSnow() {
+            const container = document.getElementById('snowContainer');
+            const flakes = 36;
+            const symbols = ['❄', '•', '❅', '·'];
+            for (let i = 0; i < flakes; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = symbols[randInt(0, symbols.length - 1)];
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.fontSize = `${randInt(10, 22)}px`;
+                flake.style.animationDuration = `${randInt(8, 18)}s`;
+                flake.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(flake);
+            }
+        }
+
+        /* =========================================================
+           7. OSLAVNÉ KONFETY / TŘPYTKY (Canvas)
+           ========================================================= */
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function startConfetti() {
+            resizeCanvas();
+            particles = [];
+            const colors = ['#fde047', '#f59e0b', '#ef4444', '#38bdf8', '#22c55e', '#f472b6', '#ffffff'];
+            for (let i = 0; i < 160; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: randInt(7, 14),
+                    h: randInt(7, 14),
+                    color: colors[randInt(0, colors.length - 1)],
+                    vy: randInt(3, 7),
+                    vx: (Math.random() - 0.5) * 4,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 8
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                if (p.y > canvas.height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            confettiAnimationId = requestAnimationFrame(animateConfetti);
+        }
+
+        function stopConfetti() {
+            if (confettiAnimationId) {
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        /* =========================================================
+           8. SPUŠTĚNÍ APLIKACE
+           ========================================================= */
+        window.onload = function () {
+            resizeCanvas();
+            createSnow();
+            updateProgressUI();
+            setNewProblem();
+        };
+    </script>
+</body>
+</html>
