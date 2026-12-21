@@ -747,13 +747,13 @@
       startConfetti();
       stopTimer();
 
-      const finalEl = document.getElementById("finalTimeValue");
-      const currentEl = document.getElementById("timerValue");
+      const finalEl = document.getElementById('finalTimeValue');
+      const currentEl = document.getElementById('timerValue');
       if (finalEl) {
         finalEl.textContent = currentEl ? currentEl.textContent : formatTime(timerElapsedMs);
       }
 
-      const errorsEl = document.getElementById("finalErrorsValue");
+      const errorsEl = document.getElementById('finalErrorsValue');
       if (errorsEl) errorsEl.textContent = String(errorCount);
 
       setTimeout(() => {
@@ -761,32 +761,18 @@
         winModalEl.classList.add('flex');
         isProcessingCorrect = false;
       }, 900);
+    } else {
+      playChimeSound();
+      setTimeout(() => {
+        setNewProblem();
+        feedbackEl.textContent = 'Další příklad – zvládneš to!';
+        feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-sky-200';
+        isProcessingCorrect = false;
+      }, 950);
     }
-  } else {
-    errorCount++;
-    feedbackEl.textContent = 'Zkus to ještě jednou!';
-  }
-const finalEl = document.getElementById("finalTimeValue");
-const currentEl = document.getElementById("timerValue");
-if (finalEl) {
-  finalEl.textContent = currentEl ? currentEl.textContent : formatTime(timerElapsedMs);
-}
-                    setTimeout(() => {
-                        winModalEl.classList.remove('hidden');
-                        winModalEl.classList.add('flex');
-                        isProcessingCorrect = false;
-                    }, 900);
-                } else {
-                    playChimeSound();
-                    setTimeout(() => {
-                        setNewProblem();
-                        feedbackEl.textContent = 'Další příklad – zvládneš to!';
-                        feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-sky-200';
-                        isProcessingCorrect = false;
-                    }, 950);
-                
             } else {
                 // Chybná odpověď
+                errorCount++;
                 playErrorSound();
                 feedbackEl.textContent = 'Zkus to ještě jednou! 💪';
                 feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-rose-400';
