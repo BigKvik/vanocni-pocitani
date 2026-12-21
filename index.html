@@ -688,6 +688,7 @@
             topicBadgeEl.textContent = currentProblem.label;
             userInput = '';
             updateAnswerDisplay();
+            startTimer();
         }
 
         function lightUpOrnament(index) {
@@ -738,6 +739,7 @@
                     starShapeEl.classList.add('star-on');
                     playWinSound();
                     startConfetti();
+                    stopTimer();
                     setTimeout(() => {
                         winModalEl.classList.remove('hidden');
                         winModalEl.classList.add('flex');
@@ -778,6 +780,7 @@
             setNewProblem();
             feedbackEl.textContent = 'Vypočítej příklad a rozsviť ozdobu!';
             feedbackEl.className = 'h-10 sm:h-12 mt-2 flex items-center justify-center text-xl sm:text-2xl font-extrabold text-emerald-300';
+        resetTimer();
         }
 
         /* =========================================================
