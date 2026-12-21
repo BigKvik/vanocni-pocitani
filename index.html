@@ -800,6 +800,9 @@
         resetTimer();
             const finalEl = document.getElementById("finalTimeValue");
             if (finalEl) finalEl.textContent = "00:00.0";
+            errorCount = 0;
+  const errorsEl = document.getElementById("finalErrorsValue");
+  if (errorsEl) errorsEl.textContent = "0";
         }
 
         /* =========================================================
